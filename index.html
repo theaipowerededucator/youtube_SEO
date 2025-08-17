@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube SEO Hunter — Niche Keyword Opportunity Finder</title>
+  <style>
+    :root{
+      --bg:#0f1115; --panel:#171a21; --ink:#e6e9ef; --muted:#9aa4b2; --accent:#7dd3fc; --good:#86efac; --warn:#fbbf24; --bad:#f87171;
+      --card:#1b1f27; --hr:#212633; --chip:#2a3040;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);} 
+    header{padding:24px;border-bottom:1px solid var(--hr);background:linear-gradient(180deg,#11141a,#0f1115);} 
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .grid{display:grid;gap:16px}
+    .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .panel{background:var(--panel);padding:16px;border:1px solid var(--hr);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 6px 20px rgba(0,0,0,.25)}
+    label{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.08em}
+    input,textarea,select,button{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2a2f3a;background:#0e1117;color:var(--ink);font-size:14px;}
+    textarea{min-height:140px;resize:vertical}
+    .hint{font-size:12px;color:#9aa4b2}
+    .btn{cursor:pointer;border:1px solid #2a2f3a;background:linear-gradient(180deg,#1b2230,#121722);} 
+    .btn.primary{background:linear-gradient(180deg,#1c2a3a,#15202b);border-color:#283548}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .chip{background:var(--chip);color:#cbd5e1;font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid #31384a}
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    thead th{font-size:12px;color:#b6c2d1;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:6px 10px}
+    tbody td{background:var(--card);border:1px solid var(--hr);padding:10px;border-left:none;border-right:none}
+    tbody tr td:first-child{border-left:1px solid var(--hr);border-top-left-radius:10px;border-bottom-left-radius:10px}
+    tbody tr td:last-child{border-right:1px solid var(--hr);border-top-right-radius:10px;border-bottom-right-radius:10px}
+    .score{font-weight:700}
+    .score.good{color:var(--good)}
+    .score.mid{color:var(--warn)}
+    .score.bad{color:var(--bad)}
+    .row{display:flex;gap:12px;align-items:center}
+    .progress{height:8px;background:#0e1117;border:1px solid #2a2f3a;border-radius:999px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#a78bfa);width:0%}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; background:#0e1117;border:1px solid #2a2f3a;padding:2px 6px;border-radius:6px;color:#cbd5e1}
+    .pill{padding:2px 8px;border-radius:999px;border:1px solid #2a2f3a;background:#0e1117;color:#d1d5db;font-size:12px}
+    .right{display:flex;gap:8px;justify-content:flex-end}
+    .small{font-size:12px;color:#9aa4b2}
+    footer{color:#8a93a4;font-size:12px;border-top:1px dashed #2a2f3a;padding:16px;margin-top:20px}
+    /* Difficulty pills */
+    .pill.diff-easy{background:#154e33;color:#c7f9e5;border-color:#227a53}
+    .pill.diff-semi-easy{background:#1a3f2a;color:#b7f7d9;border-color:#2b6f49}
+    .pill.diff-medium{background:#3a3423;color:#ffe2a8;border-color:#6b5f3a}
+    .pill.diff-semi-diff{background:#512b1f;color:#ffd1b3;border-color:#834431}
+    .pill.diff-diff{background:#4d1f25;color:#ffb3bf;border-color:#7a2f39}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row" style="justify-content:space-between;">
+      <h1>🔎 YouTube SEO Hunter <span class="small">— Niche Keyword Opportunity Finder</span></h1>
+      <div class="right small">
+        <span class="pill">Client: NeuroFlow</span>
+        <span class="pill">Focus: Neurodivergent / Calming</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid g-2">
+    <section class="panel">
+      <div class="grid g-2">
+        <div>
+          <label for="apiKey">YouTube API Key</label>
+          <input id="apiKey" type="password" placeholder="Paste your API key (stored in browser)" />
+          <div class="hint">Create at <span class="kbd">console.cloud.google.com</span> → APIs & Services → YouTube Data API v3.</div>
+        </div>
+        <div>
+          <label>Quick Seeds (click to append)</label>
+          <div class="chips" id="seedChips"></div>
+        </div>
+      </div>
+      
+      <div style="margin-top:14px">
+        <label for="seeds">Seed Keywords (one per line)</label>
+        <textarea id="seeds"></textarea>
+      </div>
+
+      <div class="grid g-3" style="margin-top:14px">
+        <div>
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="US">US</option>
+            <option value="GB">UK</option>
+            <option value="AU">AU</option>
+            <option value="CA">CA</option>
+            <option value="IN">IN</option>
+            <option value="PH">PH</option>
+            <option value="DE">DE</option>
+          </select>
+        </div>
+        <div>
+          <label for="maxResults">Top Videos per Keyword</label>
+          <select id="maxResults">
+            <option>20</option>
+            <option selected>30</option>
+            <option>40</option>
+          </select>
+        </div>
+        <div>
+          <label for="daysWindow">Trending Window (days)</label>
+          <select id="daysWindow">
+            <option>30</option>
+            <option selected>90</option>
+            <option>180</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid g-3" style="margin-top:14px">
+        <div>
+          <label><input type="checkbox" id="longFormOnly"/> Long-form only (≥ 1 hour)</label>
+        </div>
+        <div>
+          <label><input type="checkbox" id="exactInTitle" checked/> Require exact phrase in title (stricter)</label>
+        </div>
+        <div>
+          <label><input type="checkbox" id="saveKey" checked/> Remember API key in this browser</label>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button id="run" class="btn primary" style="flex:1">Run Keyword Scan</button>
+        <button id="exportCsv" class="btn" disabled>Export CSV</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="progress"><span id="progressBar"></span></div>
+        <div id="status" class="hint" style="margin-top:8px">Idle.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <label>Scoring Model</label>
+      <div class="hint" style="margin:8px 0 12px">OpportunityScore balances demand vs competition/authority. Edit weights below to fit your risk profile.</div>
+      <div class="grid g-2">
+        <div>
+          <label>Demand (views/day median)</label>
+          <input id="wDemand" type="number" step="0.01" value="0.45" />
+        </div>
+        <div>
+          <label>Authority Barrier (median subs)</label>
+          <input id="wAuthority" type="number" step="0.01" value="0.25" />
+        </div>
+        <div>
+          <label>Competition (title exact-match rate)</label>
+          <input id="wComp" type="number" step="0.01" value="0.15" />
+        </div>
+        <div>
+          <label>Saturation (uploads in last 30d)</label>
+          <input id="wSat" type="number" step="0.01" value="0.15" />
+        </div>
+        <div>
+          <label>Small-Channel Traction (share)</label>
+          <input id="wSmall" type="number" step="0.01" value="0.10" />
+        </div>
+      </div>
+      <footer>
+        <div><strong>Tip:</strong> A high score means: solid recent demand, low reliance on big creators, and room to rank with targeted titles & long-form content.</div>
+      </footer>
+    </section>
+
+    <section class="panel" style="grid-column:1/-1">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <label>Results</label>
+        <div class="small">Click headers to sort • Scores auto-normalized per run</div>
+      </div>
+      <div style="overflow:auto; margin-top:8px;">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th data-sort="keyword">Keyword</th>
+              <th data-sort="score">Opp Score</th>
+              <th data-sort="demand">Median Views/Day</th>
+              <th data-sort="volume">Volume (Monthly)</th>
+              <th data-sort="diff">Difficulty</th>
+              <th data-sort="newness">Uploads 30d</th>
+              <th data-sort="exactRate">Title Exact‑Match %</th>
+              <th data-sort="authority">Median Subs</th>
+              <th data-sort="small">Small‑Ch Traction %</th>
+              <th data-sort="dur">Median Duration</th>
+              <th>Why this ranks</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const seedsEl = $('#seeds');
+    const statusEl = $('#status');
+    const progressEl = $('#progressBar');
+    const tbody = $('#tbody');
+
+    const defaultSeeds = [
+      'brown noise for studying',
+      'brown noise + rain 8 hours',
+      'pink noise for ADHD focus',
+      'isochronic 10 Hz alpha focus',
+      'binaural 4 Hz delta sleep',
+      'brown noise for autism sensory reset',
+      'brown noise + fan sound sleep',
+      'brown noise no ads 10 hours',
+      'pink noise baby sleep 12 hours',
+      'brown noise low bass office',
+      'white vs pink vs brown noise',
+      'brown noise rain no thunder',
+      'deep brown noise tinnitus relief',
+      'brown noise with crackling fireplace',
+      'brown noise classroom focus'
+    ];
+
+    const quickSeeds = [
+      'binaural 40 Hz gamma focus',
+      'isochronic beta 15 Hz focus',
+      'brown noise airplane cabin',
+      'pink noise calming study',
+      'brown noise + thunderstorm',
+      'brown noise for homework',
+      'dark screen brown noise',
+      'rain on tent + brown noise',
+      'ocean waves + brown noise',
+      'library ambience + brown noise'
+    ];
+
+    function init() {
+      if (!seedsEl.value.trim()) seedsEl.value = defaultSeeds.join('\n');
+      const chips = $('#seedChips');
+      quickSeeds.forEach(txt=>{
+        const c = document.createElement('button');
+        c.type='button'; c.className='chip'; c.textContent=txt; c.onclick=()=>{seedsEl.value += (seedsEl.value? '\n':'')+txt};
+        chips.appendChild(c);
+      });
+      const savedKey = localStorage.getItem('yt_api_key');
+      if (savedKey) $('#apiKey').value = savedKey;
+      $('#run').addEventListener('click', runScan);
+      $('#exportCsv').addEventListener('click', exportCsv);
+      document.querySelectorAll('th[data-sort]').forEach(th=> th.addEventListener('click', ()=>sortBy(th.dataset.sort)));
+    }
+
+    let lastData = [];
+
+    async function runScan(){
+      const apiKey = $('#apiKey').value.trim();
+      if (!apiKey) return alert('Please paste your YouTube Data API v3 key.');
+      if ($('#saveKey').checked) localStorage.setItem('yt_api_key', apiKey); else localStorage.removeItem('yt_api_key');
+      const region = $('#region').value;
+      const maxResults = parseInt($('#maxResults').value,10);
+      const daysWindow = parseInt($('#daysWindow').value,10);
+      const longFormOnly = $('#longFormOnly').checked;
+      const exactInTitle = $('#exactInTitle').checked;
+      const seeds = seedsEl.value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+      if (!seeds.length) return alert('Add at least one seed keyword.');
+
+      status('Starting… Fetching data for '+seeds.length+' keywords.');
+      progress(0);
+      tbody.innerHTML='';
+      lastData = [];
+      $('#exportCsv').disabled = true;
+
+      const resultsRaw = [];
+      for (let i=0;i<seeds.length;i++){
+        const kw = seeds[i];
+        status(`Searching “${kw}”… (${i+1}/${seeds.length})`);
+        try{
+          const items = await ytSearch(apiKey, kw, region, maxResults);
+          const videoIds = items.map(v=>v.id.videoId).filter(Boolean);
+          if (!videoIds.length) { resultsRaw.push({keyword:kw, videos:[], reason:'No results'}); continue; }
+          const vids = await ytVideos(apiKey, videoIds);
+          let filtered = vids;
+          if (longFormOnly) filtered = filtered.filter(v => parseISODuration(v.contentDetails.duration) >= 3600);
+          if (exactInTitle) {
+            const pattern = new RegExp(`\\b${escapeRegExp(kw)}\\b`, 'i');
+            filtered = filtered.filter(v => pattern.test(v.snippet.title));
+          }
+          const channelMap = await ytChannels(apiKey, filtered.map(v=>v.snippet.channelId));
+          const enriched = filtered.map(v=>{
+            const ch = channelMap[v.snippet.channelId] || {};
+            const views = Number(v.statistics.viewCount||0);
+            const published = new Date(v.snippet.publishedAt);
+            const days = Math.max(1, (Date.now()-published.getTime())/86400000);
+            const vpd = views / days;
+            const subs = Number(ch.statistics?.subscriberCount || 0);
+            const small = subs && subs < 50000; // small channel threshold
+            const recent = days <= daysWindow;
+            return {id:v.id, title:v.snippet.title, views, vpd, days, published, duration: v.contentDetails.duration, channelId:v.snippet.channelId, channelTitle:v.snippet.channelTitle, subs, small, recent};
+          });
+
+          resultsRaw.push({keyword:kw, videos:enriched});
+        }catch(err){
+          console.error(err); resultsRaw.push({keyword:kw, videos:[], reason:String(err.message||err)});
+        }
+        progress(((i+1)/seeds.length)*100);
+      }
+
+      // Compute per-keyword metrics
+      const rows = resultsRaw.map(r=>{
+        const vids = r.videos;
+        if (!vids.length) return metricsRow(r.keyword, 0, 0, 0, 0, 0, 0, 0, 'No qualifying videos');
+        const median = arr => arr.sort((a,b)=>a-b)[Math.floor(arr.length/2)];
+        const medianVpd = median(vids.map(v=>v.vpd));
+        const uploads30d = vids.filter(v=>v.days <= 30).length;
+        const exactRate = vids.length ? Math.round(100 * vids.filter(v=> new RegExp(`\\b${escapeRegExp(r.keyword)}\\b`, 'i').test(v.title)).length / vids.length) : 0;
+        const medSubs = median(vids.map(v=>v.subs || 0));
+        const smallShare = Math.round(100 * vids.filter(v=> v.small && v.views > 100000).length / vids.length);
+        const medDurSec = median(vids.map(v=> parseISODuration(v.duration)));
+        const why = rationale({medianVpd, medSubs, exactRate, uploads30d, smallShare});
+        return metricsRow(r.keyword, medianVpd, uploads30d, exactRate, medSubs, smallShare, medDurSec, vids.length, why);
+      });
+
+      // Normalize and score
+      const norm = makeNormalizer(rows);
+      const w = weights();
+      rows.forEach(row=>{
+        row.scoreRaw = (w.demand * norm.demand(row.demand))
+                    - (w.authority * norm.authority(row.authority))
+                    - (w.comp * norm.comp(row.exactRate))
+                    - (w.sat * norm.sat(row.newness))
+                    + (w.small * norm.small(row.small));
+      });
+      const [minS, maxS] = minmax(rows.map(r=>r.scoreRaw));
+      rows.forEach(r=> r.score = Math.round(100 * ((r.scoreRaw - minS) / (Math.max(0.00001, maxS - minS)))));
+
+      // compute monthly volume and difficulty (for new channels)
+      rows.forEach(r=>{
+        r.volume = Math.round((r.demand||0) * 30);
+        const d = computeDifficulty({
+          medianSubs: r.authority||0,
+          recentUploads: r.newness||0,
+          exactMatch: r.exactRate||0,
+          smallTraction: r.small||0,
+          trend: 0 // neutral unless trends proxy is added later
+        });
+        r.diff = d.score; // numeric for sorting
+        r.diffLabel = d.label;
+        r.diffClass = d.cls;
+      });
+
+      // Render
+      lastData = rows.sort((a,b)=> b.score - a.score);
+      renderRows(lastData);
+      $('#exportCsv').disabled = lastData.length === 0;
+      status('Done. Click a column to sort.');
+      progress(100);
+    }
+
+    function metricsRow(keyword, demand, newness, exactRate, authority, small, durSec, n, why){
+      return {keyword, demand, newness, exactRate, authority, small, durSec, n, why, score:0, scoreRaw:0};
+    }
+
+    // Difficulty score tuned for NEW channels (0-100) + 5 labels
+    function computeDifficulty({medianSubs, recentUploads, exactMatch, smallTraction, trend=0}){
+      // Normalize 0..1
+      const authority = Math.min((medianSubs||0) / 200000, 1);     // 0 at 0 subs; 1 at >=200k
+      const competition = Math.min((recentUploads||0) / 20, 1);    // crowding in last month (or window)
+      const saturation = Math.min((exactMatch||0) / 100, 1);       // exact-match titles saturation
+      const trendPenalty = 1 - ((trend + 1) / 2);                  // +1 => 0 penalty; -1 => 1
+      const smallBoost = 1 - Math.min((smallTraction||0) / 100, 1);// more traction by small channels => easier
+
+      let score01 = (
+        0.35*authority +
+        0.25*competition +
+        0.20*saturation +
+        0.10*trendPenalty +
+        0.10*smallBoost
+      );
+      if (medianSubs>150000 && exactMatch>80) score01 = Math.min(1, score01 + 0.05);
+      const score = Math.round(score01 * 100);
+      let label, cls;
+      if (score01 < 0.20) { label = 'Easy'; cls='diff-easy'; }
+      else if (score01 < 0.35) { label = 'Somewhat Easy'; cls='diff-semi-easy'; }
+      else if (score01 < 0.55) { label = 'Medium'; cls='diff-medium'; }
+      else if (score01 < 0.75) { label = 'Somewhat Difficult'; cls='diff-semi-diff'; }
+      else { label = 'Difficult'; cls='diff-diff'; }
+      return {score, label, cls};
+    }
+
+    function rationale(m){
+      const bits=[];
+      if (m.medianVpd>5000) bits.push('healthy views/day');
+      if (m.medSubs<50000) bits.push('low creator authority barrier');
+      if (m.exactRate<35) bits.push('titles not tightly optimized');
+      if (m.uploads30d<4) bits.push('low recent upload velocity');
+      if (m.smallShare>20) bits.push('small creators breaking out');
+      return bits.length? bits.join(' · '): 'balanced';
+    }
+
+    function weights(){
+      return {
+        demand: +$('#wDemand').value || 0.45,
+        authority: +$('#wAuthority').value || 0.25,
+        comp: +$('#wComp').value || 0.15,
+        sat: +$('#wSat').value || 0.15,
+        small: +$('#wSmall').value || 0.10,
+      };
+    }
+
+    function makeNormalizer(rows){
+      const demandVals = rows.map(r=>r.demand);
+      const authorityVals = rows.map(r=>r.authority);
+      const compVals = rows.map(r=>r.exactRate);
+      const satVals = rows.map(r=>r.newness);
+      const smallVals = rows.map(r=>r.small);
+      const d = minmax(demandVals);
+      const a = minmax(authorityVals);
+      const c = minmax(compVals);
+      const s = minmax(satVals);
+      const sm = minmax(smallVals);
+      const norm = (x,[min,max])=> (max===min? .5 : (x-min)/(max-min));
+      return {
+        demand: x=> norm(x,d),
+        authority: x=> norm(x,a),
+        comp: x=> norm(x,c),
+        sat: x=> norm(x,s),
+        small: x=> norm(x,sm)
+      };
+    }
+
+    function minmax(arr){
+      let min=Infinity,max=-Infinity; for(const v of arr){ if(v<min)min=v; if(v>max)max=v; } return [min,max];
+    }
+
+    function renderRows(rows){
+      tbody.innerHTML = rows.map(r=>{
+        const cls = r.score>=70? 'good' : r.score>=40? 'mid':'bad';
+        return `<tr>
+          <td>${esc(r.keyword)}</td>
+          <td class="score ${cls}">${r.score}</td>
+          <td>${fmtNum(r.demand)}</td>
+          <td>${fmtNum(r.volume)}</td>
+          <td><span class="pill ${r.diffClass||'diff-medium'}" title="${r.diff||0}/100">${r.diffLabel||'Medium'}</span></td>
+          <td>${r.newness}</td>
+          <td>${r.exactRate}%</td>
+          <td>${r.authority? fmtNum(r.authority): '—'}</td>
+          <td>${r.small}%</td>
+          <td>${fmtDur(r.durSec)}</td>
+          <td class="small">${esc(r.why)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function sortBy(key){
+      const dir = (sortBy._k===key && sortBy._d==='desc')? 'asc' : 'desc';
+      sortBy._k = key; sortBy._d = dir;
+      lastData.sort((a,b)=> dir==='desc'? (b[key]-a[key]) : (a[key]-b[key]));
+      renderRows(lastData);
+    }
+
+    function fmtNum(n){
+      if (!isFinite(n)) return '—';
+      if (n>=1e6) return (n/1e6).toFixed(1)+'M';
+      if (n>=1e3) return (n/1e3).toFixed(1)+'k';
+      return Math.round(n).toString();
+    }
+    function fmtDur(sec){
+      sec = Math.round(sec||0); const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60);
+      return h? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function progress(pct){ progressEl.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+    function status(msg){ statusEl.textContent = msg; }
+
+    function esc(s){ return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m])); }
+    function escapeRegExp(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function parseISODuration(iso){
+      // Supports PT#H#M#S
+      const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if(!m) return 0; const h=+m[1]||0, mi=+m[2]||0, s=+m[3]||0; return h*3600+mi*60+s;
+    }
+
+    async function ytSearch(key, q, region, maxResults){
+      const url = new URL('https://www.googleapis.com/youtube/v3/search');
+      url.search = new URLSearchParams({part:'snippet', q, type:'video', maxResults, regionCode:region, relevanceLanguage:'en', safeSearch:'none', videoEmbeddable:'any', key}).toString();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Search API error '+res.status);
+      const json = await res.json();
+      return json.items||[];
+    }
+
+    async function ytVideos(key, ids){
+      const url = new URL('https://www.googleapis.com/youtube/v3/videos');
+      url.search = new URLSearchParams({part:'snippet,statistics,contentDetails', id: ids.join(','), maxResults:50, key}).toString();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Videos API error '+res.status);
+      const json = await res.json();
+      return json.items||[];
+    }
+
+    async function ytChannels(key, channelIds){
+      const unique = [...new Set(channelIds.filter(Boolean))];
+      const out = {};
+      for (let i=0;i<unique.length;i+=50){
+        const slice = unique.slice(i,i+50);
+        const url = new URL('https://www.googleapis.com/youtube/v3/channels');
+        url.search = new URLSearchParams({part:'snippet,statistics', id: slice.join(','), maxResults:50, key}).toString();
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const json = await res.json();
+        for (const ch of (json.items||[])) out[ch.id] = ch;
+      }
+      return out;
+    }
+
+    function exportCsv(){
+      const headers = ['keyword','opportunity_score','median_views_per_day','monthly_volume','difficulty_label','difficulty_score','uploads_30d','title_exact_match_pct','median_channel_subs','small_channel_traction_pct','median_duration_sec','why'];
+      const lines = [headers.join(',')];
+      for (const r of lastData){
+        const row = [r.keyword, r.score, Math.round(r.demand), r.volume||'', r.diffLabel||'', r.diff||'', r.newness, r.exactRate, r.authority||'', r.small, r.durSec, r.why];
+        lines.push(row.map(v => typeof v==='string' ? '"'+v.replace(/"/g,'""')+'"' : v).join(','));
+      }
+      const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'seo_hunter_results.csv'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
